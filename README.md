@@ -1,4 +1,14 @@
-# React + TypeScript + Vite
+# Clio frontend
+
+Vite, React, TypeScript, TanStack Router, Clerk, Axios, and TanStack Query.
+
+See [authentication setup](docs/authentication-setup.md) for the publishable key, invite-only Clerk configuration, FastAPI CORS, and local verification. Copy `.env.example` to `.env.local` when setting up another checkout; never add a secret key to browser configuration.
+
+Run `npm run dev` for development, `npm run build` for the production build, `npm run lint` for lint checks, and `npm test` for API-client tests using Node 24.
+
+Requirements are in [AGENTS.md](AGENTS.md), and open choices and confirmed decisions are tracked in the [decision log](docs/architecture-decisions.md).
+
+## Original Vite template reference
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

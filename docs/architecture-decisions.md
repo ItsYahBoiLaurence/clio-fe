@@ -2,7 +2,7 @@
 
 Created: 2026-12-15. Source: the frontend requirements captured in `../AGENTS.md` and the request to work through decisions one at a time.
 
-D01's enrollment policy is **Decided**; the remaining tasks are **Open**. Their order is a proposed discussion sequence, not a confirmed implementation schedule. Confirmed requirements remain in `../AGENTS.md`; this backlog does not authorize additional features or settle backend contracts.
+D01's enrollment policy and D04's authentication transport are **Decided**; the remaining tasks are **Open**. Their order is a proposed discussion sequence, not a confirmed implementation schedule. Confirmed requirements remain in `../AGENTS.md`; this backlog does not authorize additional features or settle backend contracts.
 
 ## Working through the backlog
 
@@ -15,9 +15,9 @@ When a decision changes confirmed guidance, update `../AGENTS.md`. Track impleme
 | ID | Status | Decision task | What resolves it |
 | --- | --- | --- | --- |
 | D01 | Decided | Decide who can enroll | Invitation-only enrollment. Who may issue invitations and manage access remains open under D03. |
-| D02 | Open | Choose the sign-in method | Identify the company's identity provider and choose the Clerk sign-in methods to enable, including whether a fallback is needed. Depends on D01 and company identity requirements. |
+| D02 | Open | Choose the sign-in method | Generic Clerk SignIn UI is implemented. Enabled sign-in methods, company identity provider, and any fallback still need a choice in the shared Clerk application's Dashboard. |
 | D03 | Open | Define MVP authorization | Decide whether all approved users share permissions or need distinct roles; specify allowed actions, who may issue invitations/manage access, and who enforces permissions. Do not infer recording-access rules from this choice. |
-| D04 | Open | Agree frontend-to-FastAPI authentication | Confirm with the backend how the current Clerk session is presented and validated, expected unauthenticated/forbidden responses, and required browser/API origin configuration. Do not select a token or cookie contract without agreement. |
+| D04 | Decided | Agree frontend-to-FastAPI authentication | Use the current Clerk session token as a bearer token; FastAPI verifies it and returns 401 if rejected. GET /auth/me is the connection endpoint. Actual origin/CORS settings, response schema, and any role-specific 403 contract still require backend/configuration details. |
 | D05 | Open | Choose the document upload protocol | Agree whether files upload individually before final submission or together in one multipart request; define how they become one submission and how interrupted or partial uploads are handled. |
 | D06 | Open | Finalize the document ingestion API | Agree endpoint, title/description/capture-date representation, attachment fields, responses and errors, completion semantics, and duplicate-safe retry behavior. Depends on D05; retain the confirmed required title and optional description/date. |
 | D07 | Open | Confirm document validation limits | Obtain backend-supported formats, per-file/total size limits, attachment-count requirements and limits, and validation/error rules. No frontend-only limits are established here. |
@@ -52,6 +52,16 @@ Rationale: The user selected invitation-only enrollment for this internal applic
 Consequences and dependencies: The eventual authentication setup must enforce invitation-only enrollment. Sign-in methods remain open under D02; invitation/access-management authority remains open under D03. No invitation mechanism or UI is chosen yet.
 Implementation: Not started; documentation only.
 
+### D04 - Clerk session bearer-token integration
+
+Status: Decided
+Date: 2026-12-15
+Source: User-supplied backend integration guidance and explicit request to implement Clerk login.
+Decision: Use `@clerk/react`, ClerkProvider, and Clerk SignIn. Obtain a session token with `useAuth().getToken()` for each protected API request and send `Authorization: Bearer <token>`. FastAPI validates it and returns 401 on authentication failure. Use the publishable key from the same Clerk application as the backend. Check connectivity through GET /auth/me.
+Rationale: Matches the integration contract supplied by the backend.
+Consequences and dependencies: Axios provides transport and TanStack Query owns the connection query, following the confirmed stack. CORS must be configured in FastAPI separately from CLERK_AUTHORIZED_PARTIES. Response fields remain unknown. Enabled sign-in methods and roles remain open; no external Clerk configuration has been performed.
+Implementation: Frontend implemented; the user-supplied publishable key is configured in ignored `.env.local`. See `authentication-setup.md`. Live verification still requires invite-only Dashboard settings and a running backend with matching CORS configuration.
+
 Append future records using this structure:
 
 ```text
@@ -68,4 +78,4 @@ Implementation: Not started / link to implementation tracking
 
 ## Current discussion
 
-Next is **D02: How will invited users sign in?** Identify the company's identity provider and preferred sign-in method. Invitation-only enrollment is confirmed; no sign-in method is assumed.
+The user requested generic Clerk login and supplied D04's bearer-token contract. Next integration step: configure the existing Clerk application's publishable key, enable invite-only access, and verify sign-in plus GET /auth/me. D02's enabled methods and D03's access-management authority remain open.

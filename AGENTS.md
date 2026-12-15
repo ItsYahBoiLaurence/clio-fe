@@ -6,19 +6,19 @@ This file guides future frontend development. Keep repository facts, confirmed r
 
 Inspect the current repository and applicable instructions before making changes. Read `docs/architecture-decisions.md` if available. It was absent when this file was created. Record architectural decisions there when making them, distinguishing explicit user choices from proposals and documenting which open questions they resolve.
 
-The task that introduced this file was documentation only. It did not authorize application screens, dependency installation, or configuration changes.
+The task that introduced this file was documentation only. A subsequent user request authorized Clerk login setup and the frontend-to-FastAPI bearer-token integration; see `docs/authentication-setup.md`.
 
 ## Repository facts
 
 - This is an existing npm-based Vite + React + TypeScript application. Preserve dependency versions, `package-lock.json`, and current configuration; do not scaffold a replacement or introduce another framework.
 - `package.json` currently declares React `^19.3.1`, Vite `^8.4.3`, TypeScript `~6.0.3`, TanStack React Router `^1.171.0`, and Tailwind CSS `^4.3.5`. Consult the manifest and lockfile for current declared and resolved versions rather than treating this snapshot as an upgrade instruction.
-- Clerk, Axios, and TanStack Query are confirmed stack choices but are not currently installed or integrated. Do not describe authentication, API transport, or query infrastructure as already implemented.
-- `src/main.tsx` creates the router. File-based routes live in `src/routes`, with `__root.tsx` supplying the root outlet and `index.tsx` delegating to `src/pages/home.tsx`. The home component currently contains a placeholder.
+- Clerk, Axios, and TanStack Query are installed. ClerkProvider and the `/login` page provide session handling; Axios obtains a current Clerk token per protected API request; TanStack Query manages the `/auth/me` connection check. Live sign-in requires the existing Clerk application's publishable key and Dashboard configuration; do not claim live integration was verified without those.
+- `src/main.tsx` creates the router and Clerk provider. File-based routes live in `src/routes`; the root uses `AuthenticatedLayout` to protect all routes except `/login`. Home displays an authenticated `/auth/me` connection check. No upload screens are implemented yet.
 - The TanStack Router Vite plugin generates `src/routeTree.gen.ts`. Do not edit that generated file manually; follow the existing route-generation convention.
 - Reusable UI belongs with the existing `src/components/ui` components; utilities currently live in `src/lib`. Follow the repository's conventions as they develop rather than imposing an unrelated directory structure.
 - shadcn/ui is configured with the `base-sera` style, `mist` base color, Base UI primitives, Lucide icons, and CSS variables. `src/index.css` holds the existing light/dark design tokens and Inter font setup. Preserve these conventions.
 - `components.json` declares `@/` aliases, and the root TypeScript configuration maps `@/*` to `src/*`. The current Vite configuration has no matching runtime alias configuration. Do not assume an alias works throughout the toolchain without checking; existing route imports are relative.
-- Available commands are `npm run dev`, `npm run build` (TypeScript build followed by Vite build), `npm run lint`, and `npm run preview`. No test script or test runner is currently configured.
+- Available commands are `npm run dev`, `npm run build` (TypeScript build followed by Vite build), `npm run lint`, `npm test`, and `npm run preview`. API-client tests use Node 24's native TypeScript support and test runner; no additional test library is installed.
 - No pre-existing `AGENTS.md` or architecture decision log was found during the initial inspection. The README still contains Vite template guidance; it does not define Clio's product requirements.
 
 ## Confirmed requirements
@@ -48,6 +48,7 @@ The immediate MVP receives and stores submissions. Parsing, transcription, AI ge
 - Redirect users to the home page after successful authentication.
 - Protect home and upload routes using existing TanStack Router conventions and Clerk session state.
 - Account for authentication-loading and authentication-error states.
+- Protected API requests await Clerk's `useAuth().getToken()` and send `Authorization: Bearer <token>`. FastAPI verifies the token and returns `401` for rejected authentication. Use the same Clerk application on both sides; keep its secret key in the backend. FastAPI CORS must allow the frontend origin separately from Clerk authorized-party validation. The supplied connection endpoint is `GET /auth/me`; its response schema remains unspecified.
 - The home page has two primary choices: **Upload documents** and **Upload a video**.
 - Fathom is a backend ingestion source; do not infer a third home-page upload choice.
 
@@ -100,7 +101,7 @@ Resolve these with product/backend evidence when a task depends on them; unrelat
 
 | Area | Still open |
 | --- | --- |
-| Authentication | Sign-in method, invitation mechanism and access-management authority, authorization roles, and backend authentication contract; invitation-only enrollment is confirmed |
+| Authentication | Enabled sign-in methods, invitation/access-management authority, authorization roles, and deployment origin configuration; invitation-only enrollment and Clerk bearer-token transport are confirmed |
 | API contracts | Exact endpoint paths, payloads, responses, upload sequencing, and processing-status contracts |
 | Document uploads | Individual preliminary uploads versus one multipart submission; supported formats, size limits, and file-count limits |
 | Video UX | Metadata fields, number of attachments, maximum size and duration, and whether users can leave and return during processing |
