@@ -1,5 +1,11 @@
 # Clio frontend guidance
 
+For shared product context and work across both apps, read
+[the workspace guidance](../AGENTS.md) once per task when available, then follow
+the frontend-specific instructions below. Paths in that guide are relative to
+the parent `clio` directory. If the parent guide or sibling backend is unavailable,
+request the missing context/access when the task requires it.
+
 ## How to use this file
 
 This file guides future frontend development. Keep repository facts, confirmed requirements, recommended practices, and unresolved decisions distinct. Recommendations are proposals, not settled product requirements. Do not silently turn an open decision into an implementation contract.
@@ -19,6 +25,7 @@ The task that introduced this file was documentation only. A subsequent user req
 - shadcn/ui is configured with the `base-sera` style, `mist` base color, Base UI primitives, Lucide icons, and CSS variables. `src/index.css` holds the existing light/dark design tokens and Inter font setup. Preserve these conventions.
 - `components.json` declares `@/` aliases, and the root TypeScript configuration maps `@/*` to `src/*`. The current Vite configuration has no matching runtime alias configuration. Do not assume an alias works throughout the toolchain without checking; existing route imports are relative.
 - Available commands are `npm run dev`, `npm run build` (TypeScript build followed by Vite build), `npm run lint`, `npm test`, and `npm run preview`. API-client tests use Node 24's native TypeScript support and test runner; no additional test library is installed.
+- Local Vite development uses `http://127.0.0.1:5173` with `strictPort` enabled to keep the origin aligned with Clerk and backend CORS. The local backend environment and example explicitly allow both that origin and `http://localhost:5173` for CORS and Clerk tokens. A busy port fails instead of silently changing the token's origin. From the parent workspace, `npm run dev` starts both apps.
 - No pre-existing `AGENTS.md` or architecture decision log was found during the initial inspection. The README still contains Vite template guidance; it does not define Clio's product requirements.
 
 ## Confirmed requirements
@@ -48,7 +55,7 @@ The immediate MVP receives and stores submissions. Parsing, transcription, AI ge
 - Redirect users to the home page after successful authentication.
 - Protect home and upload routes using existing TanStack Router conventions and Clerk session state.
 - Account for authentication-loading and authentication-error states.
-- Protected API requests await Clerk's `useAuth().getToken()` and send `Authorization: Bearer <token>`. FastAPI verifies the token and returns `401` for rejected authentication. Use the same Clerk application on both sides; keep its secret key in the backend. FastAPI CORS must allow the frontend origin separately from Clerk authorized-party validation. The supplied connection endpoint is `GET /auth/me`; its response schema remains unspecified.
+- Protected API requests await Clerk's `useAuth().getToken()` and send `Authorization: Bearer <token>`. FastAPI verifies the token and returns `401` for rejected authentication. Use the same Clerk application on both sides; keep its secret key in the backend. FastAPI now configures CORS separately from Clerk authorized-party validation. `GET /auth/me` returns `{user_id: string}`; `src/lib/current-user.ts` validates a nonempty ID before the connection query succeeds. See the backend authentication guide for `CORS_ALLOWED_ORIGINS` and allowed methods/headers.
 - The home page has two primary choices: **Upload documents** and **Upload a video**.
 - Fathom is a backend ingestion source; do not infer a third home-page upload choice.
 

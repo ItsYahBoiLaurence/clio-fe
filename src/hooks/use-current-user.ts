@@ -1,6 +1,7 @@
 import { useAuth } from "@clerk/react";
 import { useQuery } from "@tanstack/react-query";
 import { useApiClient } from "./use-api-client";
+import { fetchCurrentUser } from "../lib/current-user";
 
 export function useCurrentUser() {
   const { userId, sessionId, isSignedIn } = useAuth();
@@ -8,11 +9,7 @@ export function useCurrentUser() {
   return useQuery({
     queryKey: ["current-user", userId, sessionId],
     enabled: Boolean(isSignedIn),
-    queryFn: async ({ signal }): Promise<unknown> => {
-      // The endpoint is agreed; its response schema has not been supplied yet.
-      const response = await api.get<unknown>("/auth/me", { signal });
-      return response.data;
-    },
+    queryFn: ({ signal }) => fetchCurrentUser(api, signal),
     retry: false,
     refetchOnWindowFocus: false,
   });
