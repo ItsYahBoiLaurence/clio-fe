@@ -19,7 +19,7 @@ The task that introduced this file was documentation only. A subsequent user req
 - This is an existing npm-based Vite + React + TypeScript application. Preserve dependency versions, `package-lock.json`, and current configuration; do not scaffold a replacement or introduce another framework.
 - `package.json` currently declares React `^19.3.1`, Vite `^8.4.3`, TypeScript `~6.0.3`, TanStack React Router `^1.171.0`, and Tailwind CSS `^4.3.5`. Consult the manifest and lockfile for current declared and resolved versions rather than treating this snapshot as an upgrade instruction.
 - Clerk, Axios, and TanStack Query are installed. ClerkProvider and the `/login` page provide session handling; Axios obtains a current Clerk token per protected API request; TanStack Query manages the `/auth/me` connection check. Live sign-in requires the existing Clerk application's publishable key and Dashboard configuration; do not claim live integration was verified without those.
-- `src/main.tsx` creates the router and Clerk provider. File-based routes live in `src/routes`; the root uses `AuthenticatedLayout` to protect all routes except `/login`. Home displays an authenticated `/auth/me` connection check. No upload screens are implemented yet.
+- `src/main.tsx` creates the router and Clerk provider. File-based routes live in `src/routes`; the root uses `AuthenticatedLayout` to protect all routes except `/login`. Home displays an authenticated `/auth/me` connection check and document/video upload cards with inline forms. See `docs/uploads.md` for the implemented contract and remaining live verification.
 - The TanStack Router Vite plugin generates `src/routeTree.gen.ts`. Do not edit that generated file manually; follow the existing route-generation convention.
 - Reusable UI belongs with the existing `src/components/ui` components; utilities currently live in `src/lib`. Follow the repository's conventions as they develop rather than imposing an unrelated directory structure.
 - shadcn/ui is configured with the `base-sera` style, `mist` base color, Base UI primitives, Lucide icons, and CSS variables. `src/index.css` holds the existing light/dark design tokens and Inter font setup. Preserve these conventions.
@@ -68,13 +68,15 @@ The document form contains a required title, optional brief description, optiona
 - All files submitted together belong to one submission and contribute to one combined generated result eventually.
 - Clearly distinguish selected files, uploads in progress, completed uploads, and failed uploads.
 - Displaying a filename does not mean the backend has received the file. Represent selection separately from confirmed upload completion.
-- The upload protocol remains open. Do not assume individual uploads before final submission or one combined multipart request.
+- The implemented protocol declares the complete group first and then uploads each file directly to B2 in signed parts, with backend confirmation. Repeated selection preserves files/metadata before starting; adding files after starting requires a new submission. See `docs/uploads.md`.
 
 ### Video submission
 
 Video upload is the second home-page entry point. The original video must eventually be retained in S3 or an alternative storage bucket. Audio is the priority for MoM generation, and the generated document must reference the stored recording.
 
-Detailed video UX and upload contracts remain unresolved below. Reusing document metadata or adding a processing-status screen are proposals.
+The implemented video form uses a required title and date taken, optional description,
+and multiple recordings, matching the existing backend contract. It reports storage
+receipt only. A downstream processing-status screen remains outside current scope.
 
 ### Backend integration and truthful status
 
@@ -102,6 +104,17 @@ Review/editing before publishing versus automatic publishing remains undecided. 
 - Use the existing build and lint commands for relevant code changes. If a test runner becomes necessary, establish one for an identified testing need; do not claim an unavailable test command was run.
 - Do not add form libraries, validation libraries, or global state libraries without an identified need. Preserve installed versions and configuration unless a task requires a deliberate change.
 
+## Upload implementation update (2026-12-15)
+
+The user approved the frontend upload plan after the backend endpoints were added.
+The frontend now consumes the existing PostgreSQL/B2 manifest, signed multipart,
+confirmation, activity, and upload-policy endpoints. The two inline forms have
+separate drafts, one active upload, and explicit retry while the page stays open.
+The older open-decision table below is historical for these implemented areas;
+use `docs/uploads.md` and the decision log for the current implementation. Storage
+and numeric policy values observed in code are integration facts, not approval to
+change infrastructure or limits. Live invited-user/storage verification remains open.
+
 ## Unresolved decisions
 
 Resolve these with product/backend evidence when a task depends on them; unrelated work need not wait for all decisions. Label any interim proposal explicitly.
@@ -109,11 +122,11 @@ Resolve these with product/backend evidence when a task depends on them; unrelat
 | Area | Still open |
 | --- | --- |
 | Authentication | Enabled sign-in methods, invitation/access-management authority, authorization roles, and deployment origin configuration; invitation-only enrollment and Clerk bearer-token transport are confirmed |
-| API contracts | Exact endpoint paths, payloads, responses, upload sequencing, and processing-status contracts |
-| Document uploads | Individual preliminary uploads versus one multipart submission; supported formats, size limits, and file-count limits |
-| Video UX | Metadata fields, number of attachments, maximum size and duration, and whether users can leave and return during processing |
-| Video transport/storage | Uploading through FastAPI versus directly to storage, and the eventual storage choice |
-| Proposed screens/forms | Reusing document metadata for video and adding a processing-status screen |
+| API contracts | Ingestion uses the existing contract in `docs/uploads.md`; downstream processing-status contracts remain open |
+| Document uploads | Current formats/counts/sizes come from `/upload-policy`; changing these requires backend agreement |
+| Video UX | Current title/date/description and multiple files follow the backend; duration limits and recovery after leaving remain outside current scope |
+| Video transport/storage | Current integration uploads directly to B2; broader retention/deployment decisions remain open |
+| Proposed screens/forms | Downstream processing-status screen remains open |
 | Publishing | Review/editing before publishing versus automatic publishing |
 | Additional frontend scope | Submission history, detailed results screens, processing updates, and recording-access permissions |
 

@@ -2,7 +2,7 @@
 
 Created: 2026-12-15. Source: the frontend requirements captured in `../AGENTS.md` and the request to work through decisions one at a time.
 
-D01's enrollment policy and D04's authentication transport are **Decided**; the remaining tasks are **Open**. Their order is a proposed discussion sequence, not a confirmed implementation schedule. Confirmed requirements remain in `../AGENTS.md`; this backlog does not authorize additional features or settle backend contracts.
+D01's enrollment policy, D04's authentication transport, and D05-D11's frontend upload implementation are **Decided**. Other tasks remain **Open**. See the upload implementation update below for the accepted defaults and live verification limits. Confirmed requirements remain in `../AGENTS.md`; this backlog does not authorize additional features.
 
 ## Working through the backlog
 
@@ -18,13 +18,13 @@ When a decision changes confirmed guidance, update `../AGENTS.md`. Track impleme
 | D02 | Open | Choose the sign-in method | Generic Clerk SignIn UI is implemented. Enabled sign-in methods, company identity provider, and any fallback still need a choice in the shared Clerk application's Dashboard. |
 | D03 | Open | Define MVP authorization | Decide whether all approved users share permissions or need distinct roles; specify allowed actions, who may issue invitations/manage access, and who enforces permissions. Do not infer recording-access rules from this choice. |
 | D04 | Decided | Agree frontend-to-FastAPI authentication | Use the current Clerk session token as a bearer token; FastAPI verifies it and returns 401 if rejected. GET /auth/me returns `{user_id: string}`. Local origin and configurable backend CORS are implemented; production origins and any role-specific 403 contract remain open. |
-| D05 | Open | Choose the document upload protocol | Agree whether files upload individually before final submission or together in one multipart request; define how they become one submission and how interrupted or partial uploads are handled. |
-| D06 | Open | Finalize the document ingestion API | Agree endpoint, title/description/capture-date representation, attachment fields, responses and errors, completion semantics, and duplicate-safe retry behavior. Depends on D05; retain the confirmed required title and optional description/date. |
-| D07 | Open | Confirm document validation limits | Obtain backend-supported formats, per-file/total size limits, attachment-count requirements and limits, and validation/error rules. No frontend-only limits are established here. |
-| D08 | Open | Define the document submission outcome | Choose the UI after backend-confirmed ingestion and explicit failure/retry interactions. Establish whether anything beyond a receipt is needed; do not imply generation or create a results/history requirement. Depends on D05-D07. |
-| D09 | Open | Choose video storage and upload transport | Agree storage provider, FastAPI versus direct-to-storage upload, backend ownership/finalization, and retention requirements. Original recording retention and eventual generated-document references are already confirmed goals. |
-| D10 | Open | Define video form and limits | Choose metadata fields, attachment count, supported formats, maximum size/duration, and backend validation. Reusing document metadata remains a proposal. Depends on D09 and backend capabilities. |
-| D11 | Open | Finalize the video ingestion API and MVP outcome | Agree endpoint, payloads, responses/errors, progress/completion semantics, and duplicate-safe retries. Decide whether users can leave and return, and whether a processing-status screen belongs in the MVP. Depends on D09-D10. |
+| D05 | Decided | Document upload protocol | Declare the complete group, upload files in signed parts, then confirm through the backend; same-page explicit retries only. |
+| D06 | Decided | Document ingestion API | Consume the existing `/submissions/documents`, parts, complete, detail, and activity endpoints. See `uploads.md`. |
+| D07 | Decided | Document validation limits | Consume `/upload-policy`; backend remains authoritative. No new client-only format or size caps. |
+| D08 | Decided | Document submission outcome | Backend-confirmed Saved receipt, filenames, and explicit retry/new-submission actions. |
+| D09 | Decided | Video upload integration | Consume the existing direct-to-B2 backend workflow. Broader infrastructure, retention, and access decisions are not changed. |
+| D10 | Decided | Video form and limits | Required title/date taken, optional description, multiple videos, and runtime backend policy. No client duration limit. |
+| D11 | Decided | Video ingestion API and MVP outcome | Existing `/submissions/videos` with the same signed-part/confirmation workflow and Saved receipt; keep the page open. |
 
 ## Later workflow and scope decisions
 
@@ -79,5 +79,18 @@ Implementation: Not started / link to implementation tracking
 ```
 
 ## Current discussion
+
+### Upload implementation (2026-12-15)
+
+Source: the user's request to implement the approved frontend upload plan against
+the existing backend endpoints. D05-D11 now have a frontend implementation using
+the existing backend contract: declare all files together; direct signed B2
+multipart uploads; runtime `/upload-policy` limits; required title for both types;
+required video date; optional descriptions/document date; backend-confirmed Saved
+receipt. The plan's defaults were accepted by the implementation request: two home
+cards opening inline forms, multiple videos per group, all selection before start,
+and in-memory retries without cross-reload recovery. See `uploads.md` for details.
+This records current integration, not new infrastructure or authorization policy.
+Live authentication and storage verification remain open. D12-D16 remain future scope.
 
 The user requested the CORS and `/auth/me` integration fix. Local CORS, the typed identity contract, and login rendering are verified. Next live check: an invited user signs in and sees the home-page API connection succeed. D02's enabled methods and D03's access-management authority remain open.

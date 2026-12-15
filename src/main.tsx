@@ -24,13 +24,29 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthErrorBoundary>
       {publishableKey ? (
-        <ClerkProvider publishableKey={publishableKey} signInUrl="/login" signInForceRedirectUrl="/" signUpForceRedirectUrl="/" afterSignOutUrl="/login">
+        <ClerkProvider
+          publishableKey={publishableKey}
+          signInUrl="/login"
+          signInForceRedirectUrl="/"
+          signUpForceRedirectUrl="/"
+          afterSignOutUrl="/login"
+          appearance={{
+            options: {
+              unsafe_disableDevelopmentModeWarnings: true,
+            },
+          }}
+        >
           <RouterProvider router={router} />
         </ClerkProvider>
       ) : (
         <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center">
-          <h1 className="text-2xl font-semibold">Clio needs to be configured</h1>
-          <p role="alert">Set VITE_CLERK_PUBLISHABLE_KEY in .env.local and restart the development server.</p>
+          <h1 className="text-2xl font-semibold">
+            Clio needs to be configured
+          </h1>
+          <p role="alert">
+            Set VITE_CLERK_PUBLISHABLE_KEY in .env.local and restart the
+            development server.
+          </p>
         </main>
       )}
     </AuthErrorBoundary>
