@@ -106,6 +106,13 @@ Review/editing before publishing versus automatic publishing remains undecided. 
 
 ## Upload implementation update (2026-12-15)
 
+Recent uploads update: the user approved personal history with expandable
+submissions, metadata/downloads, and all upload statuses. `/recent-uploads` now
+implements this using the existing API, with 25-item pagination and shared
+navigation. See `docs/recent-uploads.md`. This supersedes the older statement that
+history is outside implemented frontend scope; broader sharing and authorization
+policy remains open.
+
 The user approved the frontend upload plan after the backend endpoints were added.
 The frontend now consumes the existing PostgreSQL/B2 manifest, signed multipart,
 confirmation, activity, and upload-policy endpoints. The two inline forms have
@@ -116,6 +123,12 @@ and numeric policy values observed in code are integration facts, not approval t
 change infrastructure or limits. Live invited-user/storage verification remains open.
 
 ## Unresolved decisions
+
+Transcription update (2026-12-16): Recent Uploads now includes per-video processing
+status, transcript viewing/download, and uploader-only start/retry controls.
+Any authenticated reader may read transcripts. The backend foundation is present
+but processing defaults to disabled pending the verified MAI adapter and FFmpeg.
+See `docs/transcription.md`; older exclusions of processing UI are superseded.
 
 Resolve these with product/backend evidence when a task depends on them; unrelated work need not wait for all decisions. Label any interim proposal explicitly.
 

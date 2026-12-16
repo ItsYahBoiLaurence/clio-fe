@@ -80,6 +80,24 @@ Implementation: Not started / link to implementation tracking
 
 ## Current discussion
 
+### Recording transcription foundation (2026-12-16)
+
+User approved automatic transcription after Saved with a separate local worker,
+chunk-scoped speakers/timestamps, Recent Uploads progress/view/download/retry,
+any-authenticated transcript reads and uploader-only mutations. Older Saved
+videos require explicit start. UI and backend foundation are implemented; MAI
+adapter awaits verified provider/endpoint details and processing stays disabled.
+See [transcription](transcription.md). MoM generation and publishing remain later.
+
+### Personal recent uploads (2026-12-15)
+
+Source: explicit user choices and request to implement the history plan. Personal
+history is implemented under D13: expandable submission rows, metadata, downloads,
+all statuses, and 25-entry pages. D14 is resolved only for frontend download
+availability: stored files from Saved submissions. Existing broader backend read
+permissions are preserved, not newly approved as a sharing policy. See
+`recent-uploads.md` for contracts and verification limits.
+
 ### Upload implementation (2026-12-15)
 
 Source: the user's request to implement the approved frontend upload plan against

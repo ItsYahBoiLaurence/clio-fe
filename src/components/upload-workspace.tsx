@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useBlocker } from "@tanstack/react-router";
 import { FileText, Film, Upload, X, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { useApiClient } from "../hooks/use-api-client";
@@ -12,6 +12,7 @@ function formatSize(bytes: number) { return new Intl.NumberFormat(undefined, { m
 
 export function UploadWorkspace() {
   const api = useApiClient();
+  const queryClient = useQueryClient();
   const policy = useQuery({ queryKey: ["upload-policy"], queryFn: ({ signal }) => fetchUploadPolicy(api, signal), retry: false, refetchOnWindowFocus: false, staleTime: 60_000 });
   const [kind, setKind] = useState<UploadKind | null>(null);
   const [drafts, setDrafts] = useState<Record<UploadKind, Draft>>({ documents: empty(), videos: empty() });
@@ -31,6 +32,7 @@ export function UploadWorkspace() {
     },
     onSuccess: (_, variables) => update(variables.target, { saved: true, error: undefined }),
     onError: (error, variables) => update(variables.target, { error: uploadError(error) }),
+    onSettled: () => { void queryClient.invalidateQueries({ queryKey: ["submissions"] }); },
   });
   const dirty = Object.values(drafts).some(d => !d.saved && (d.files.length > 0 || d.title || d.description || d.date));
   useBlocker({ shouldBlockFn: () => dirty && !window.confirm("Leave this page? Selected files and upload progress will be lost."), enableBeforeUnload: dirty });
@@ -73,6 +75,7 @@ export function UploadWorkspace() {
         <Icon className="mb-6 size-7 text-primary" aria-hidden="true" /><span className="flex w-full items-center justify-between gap-3 text-lg font-semibold">{label}<ArrowRight className="size-5 text-primary" aria-hidden="true" /></span><span className="mt-2 text-sm text-muted-foreground">{text}</span>
       </button>)}
     </div>
+    {draft?.saved && <Link to="/recent-uploads" search={{ page: 1 }} className="mt-6 inline-block text-sm font-medium text-primary underline">View recent uploads</Link>}
     {policy.isPending && <p className="mt-4 text-sm text-muted-foreground" role="status">Loading upload limits…</p>}
     {policy.isError && <div className="mt-4 flex flex-wrap items-center gap-3"><p role="alert" className="text-sm text-destructive">{uploadError(policy.error)}</p><Button variant="outline" disabled={policy.isFetching} onClick={() => void policy.refetch()}>Reload upload limits</Button></div>}
     {kind && draft && <div id="upload-form" className="mt-8 border bg-card p-5 sm:p-8">
