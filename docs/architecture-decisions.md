@@ -1,5 +1,32 @@
 # Clio decision backlog and architecture decisions
 
+## Integration transcript read keys (2026-12-16)
+
+User-approved plan: add owner-scoped Generate/Rotate/Revoke read-key controls to
+Webhooks, with confirmations, one-time display and no plaintext in mutation/query
+caches. Signing and read keys have distinct labels and purposes. Disabling revokes
+read keys; reactivation requires a new one. Existing page activation stays intact.
+See backend `docs/integration-transcripts.md` and frontend `docs/webhooks.md`.
+
+## Register future callback hostnames (2026-12-16)
+
+The user approved saving allowed callback URLs before DNS/receiver setup.
+Registration help and validation feedback now distinguish URL validation from
+delivery-time public DNS/availability checks. The existing delivery error field
+shows sanitized DNS failures; registration/secret/activation behavior is otherwise
+unchanged. No Zeto code or database migration is introduced. See `webhooks.md`.
+
+## Webhook management interface (2026-12-16)
+
+Accepted through the user's approved interface plan and implementation request:
+dedicated protected Webhooks navigation/page, create/list/disable/reactivate,
+paginated delivery history and retry of Failed work. URL changes use replacement
+registration. Backend options govern availability/event choices/allowed hosts.
+Secrets live only in transient component state, outside query/mutation caches.
+Reactivation rotates the secret and cancelled deliveries stay cancelled. The
+backend adds pagination metadata/event envelopes and DELETE CORS. No new schema,
+Zeto implementation, global administration or test-event sender. See `webhooks.md`.
+
 Created: 2026-12-15. Source: the frontend requirements captured in `../AGENTS.md` and the request to work through decisions one at a time.
 
 D01's enrollment policy, D04's authentication transport, and D05-D11's frontend upload implementation are **Decided**. Other tasks remain **Open**. See the upload implementation update below for the accepted defaults and live verification limits. Confirmed requirements remain in `../AGENTS.md`; this backlog does not authorize additional features.

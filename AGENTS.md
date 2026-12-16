@@ -1,5 +1,18 @@
 # Clio frontend guidance
 
+Integration read update (2026-12-16): Webhooks includes Generate/Rotate/Revoke
+transcript API keys with separate one-time display; never cache/store plaintext.
+Disabling revokes read keys and reactivation requires a new key. See `docs/webhooks.md`.
+
+Callback readiness update (2026-12-16): allowed callback hostnames can be registered
+before DNS/receiver setup. UI guidance explains that DNS and availability checks
+happen during delivery. Existing feature activation remains unchanged.
+
+Webhook management update (2026-12-16): protected `/webhooks` provides owner-scoped
+registration, disable/reactivate confirmations, one-time secret handling, delivery
+history and Failed-delivery retry. Options/allowlist come from the backend; global
+activation remains operator configuration. See `docs/webhooks.md`.
+
 For shared product context and work across both apps, read
 [the workspace guidance](../AGENTS.md) once per task when available, then follow
 the frontend-specific instructions below. Paths in that guide are relative to
